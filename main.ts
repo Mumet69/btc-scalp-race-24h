@@ -1,13 +1,13 @@
 // Dip buyer for the 24-hour cbBTC race (make.fun btc-race-24h-20261130-0200).
 //
 // Idea: one-minute cbBTC bars are mostly flat noise, but every few hours the
-// price dislocates 60+ bps under its recent high and then recovers. The bot
+// price dislocates 66+ bps under its recent high and then recovers. The bot
 // buys those dislocations with all available cash and sells on the recovery,
 // and it only buys while the medium-term trend is up, so it sits out the
 // falling stretches where catching a dip just catches a falling knife.
 //
 // Rules (all integer math, no clock, no randomness — fully deterministic):
-//   - BUY when the latest close is at least 60 bps under the highest close of
+//   - BUY when the latest close is at least 66 bps under the highest close of
 //     the trailing 30 bars AND the close is at or above its 240-bar average.
 //   - SELL the whole position when the close is at least 180 bps over the
 //     volume-weighted price actually paid, or at least 200 bps under it.
@@ -28,7 +28,12 @@ import type { BarsState, Batch, OrderInput } from "./vendor/makefun-bars.ts";
 const SYMBOL = "CBBTC";
 
 // Dip: how far under the trailing high the close must sit before we buy.
-const DIP_BPS = 60n;
+// 66 bps sits in the middle of the 65-68 bps plateau found by sweeping the
+// 24h dev window (all four give the same two round trips at +$36.46, vs
+// +$34.71 at 60 bps and losses below 55 bps), so it buys the same
+// dislocations as 65 bps but keeps a little more distance from the shallow
+// dips that do not recover.
+const DIP_BPS = 66n;
 // Bars of closes the trailing high is taken over.
 const LOOKBACK_BARS = 30;
 // Take-profit / stop-loss, in bps over / under the price actually paid.
